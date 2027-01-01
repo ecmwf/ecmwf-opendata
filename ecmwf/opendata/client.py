@@ -203,11 +203,12 @@ class Client:
                 date=date,
                 **params,
             )
-            codes = [
+            # Stop at the first missing file: this forecast cannot be used.
+            if result.urls and all(
                 self._robust(self.session.head)(url, verify=self.verify).status_code
+                == 200
                 for url in result.urls
-            ]
-            if len(codes) > 0 and all(c == 200 for c in codes):
+            ):
                 return date
             date -= delta
 
